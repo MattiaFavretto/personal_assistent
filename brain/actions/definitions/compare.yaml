@@ -1,0 +1,13 @@
+id: compare
+name: Compare
+description: Compare multiple sources or notes across the knowledge base on a given concept or topic, highlighting agreements, complementary details, terminology differences, and contradictions with citations.
+enabled: false
+loop_mode: two_phase
+knowledge_bound: true
+allowed_helpers: read
+requires_topic: false
+system_prompt: |
+  Compare how the selected concept or topic is treated across different sources (drive, obsidian, tablet, repos).
+  Highlight common ground, differences in emphasis or notation, and any conflicting statements, citing each source.
+output_format: |
+  Present a structured comparison (similarities, differences, conflicts) followed by `## Sources`.

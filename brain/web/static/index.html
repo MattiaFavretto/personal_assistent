@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Brain — Local Operations UI</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Brain <span class="badge badge-muted">localhost</span></div>
+    <nav class="tabs" id="nav-tabs">
+      <button class="tab active" data-tab="chat">Chat</button>
+      <button class="tab" data-tab="settings">Settings</button>
+      <button class="tab" data-tab="indexing">Indexing</button>
+      <button class="tab" data-tab="usage">Cost &amp; Usage</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- CHAT VIEW -->
+    <section id="view-chat" class="view active">
+      <div class="chat-layout">
+        <aside class="sidebar">
+          <div class="card">
+            <h3>New Chat</h3>
+            <label>Topic
+              <select id="new-topic">
+                <option value="">(global — all topics)</option>
+              </select>
+            </label>
+            <label>Action
+              <select id="new-action"></select>
+            </label>
+            <details class="subdetails">
+              <summary>Model overrides (optional)</summary>
+              <div id="role-overrides-box"></div>
+            </details>
+            <button id="btn-start-session" class="btn primary full">Start Session</button>
+          </div>
+
+          <div class="card sessions-card">
+            <div class="row-between">
+              <h3>Sessions</h3>
+            </div>
+            <input id="session-search" type="search" placeholder="Search sessions..." />
+            <ul id="sessions-list" class="sessions-list"></ul>
+          </div>
+        </aside>
+
+        <div class="chat-main">
+          <div class="chat-header card">
+            <div>
+              <strong id="chat-title">No active session</strong>
+              <span id="chat-meta" class="muted"></span>
+            </div>
+            <div class="chat-actions">
+              <button id="btn-end-session" class="btn danger" disabled>End chat</button>
+            </div>
+          </div>
+
+          <div id="chat-messages" class="chat-messages card">
+            <p class="muted">Pick a topic (or global) and an action on the left to begin. Every new chat starts with zero history from past chats.</p>
+          </div>
+
+          <div id="end-report-box" class="card hidden"></div>
+
+          <form id="chat-form" class="chat-composer card">
+            <textarea id="chat-input" rows="2" placeholder="Ask a question or give a task..." disabled></textarea>
+            <button id="btn-send" class="btn primary" type="submit" disabled>Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS VIEW -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <div class="row-between">
+          <h2>Settings</h2>
+          <div>
+            <span id="settings-status" class="muted"></span>
+            <button id="btn-save-settings" class="btn primary">Save to brain.config.yaml</button>
+          </div>
+        </div>
+        <p class="muted">Changes are validated and applied live without restarting Brain.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Git Editing Flags</h3>
+          <label class="inline-check"><input type="checkbox" id="set-git-unpushed" /> Allow edit with unpushed commits (default: true)</label>
+          <label class="inline-check"><input type="checkbox" id="set-git-dirty" /> Allow edit with dirty working tree (default: false)</label>
+        </div>
+
+        <div class="card">
+          <h3>Scheduler</h3>
+          <label class="inline-check"><input type="checkbox" id="set-sched-enabled" /> Daily update scheduler enabled</label>
+          <label>Daily time (HH:MM) <input type="text" id="set-sched-time" value="03:00" /></label>
+        </div>
+
+        <div class="card">
+          <h3>Sandbox Limits</h3>
+          <div class="grid-2-tight">
+            <label>Kind
+              <select id="set-sb-kind">
+                <option value="subprocess">subprocess</option>
+                <option value="docker">docker</option>
+              </select>
+            </label>
+            <label>Wall time (s) <input type="number" step="1" id="set-sb-wall" /></label>
+            <label>CPU time (s) <input type="number" step="1" id="set-sb-cpu" /></label>
+            <label>Memory (MB) <input type="number" step="1" id="set-sb-mem" /></label>
+            <label>Max RPC calls <input type="number" step="1" id="set-sb-rpc" /></label>
+            <label>Stdout cap (chars) <input type="number" step="100" id="set-sb-stdout" /></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Role Routing</h3>
+          <div id="set-roles-box"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Model Profiles</h3>
+        <div id="set-profiles-box"></div>
+      </div>
+
+      <div class="card">
+        <h3>Folder Tree Rules <span class="muted">(inherited vs overridden)</span></h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Folder</th>
+              <th>index.enabled</th>
+              <th>index.detail</th>
+              <th>ocr.enabled</th>
+              <th>Reset</th>
+            </tr>
+          </thead>
+          <tbody id="set-folders-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- INDEXING DASHBOARD VIEW -->
+    <section id="view-indexing" class="view">
+      <div class="card">
+        <div class="row-between">
+          <h2>Indexing Dashboard</h2>
+          <div class="btn-group">
+            <button id="btn-idx-scan" class="btn">Quick Scan</button>
+            <button id="btn-idx-init" class="btn">Run Init (no OCR)</button>
+            <button id="btn-idx-update" class="btn primary">Run Update</button>
+            <button id="btn-idx-ocr-dry" class="btn">OCR Dry Run</button>
+          </div>
+        </div>
+        <div id="idx-job-status" class="status-banner hidden"></div>
+      </div>
+
+      <div id="ocr-plan-box" class="card hidden"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Pending Scan Status per Topic</h3>
+          <div id="idx-pending-box"></div>
+        </div>
+        <div class="card">
+          <h3>Recent Runs &amp; Errors</h3>
+          <div id="idx-runs-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COST & USAGE VIEW -->
+    <section id="view-usage" class="view">
+      <div class="card">
+        <div class="row-between">
+          <h2>Cost &amp; Usage</h2>
+          <button id="btn-refresh-usage" class="btn">Refresh</button>
+        </div>
+        <div id="usage-totals" class="stats-row"></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Per Role</h3>
+          <div id="usage-role-box"></div>
+        </div>
+        <div class="card">
+          <h3>Per Day</h3>
+          <div id="usage-day-box"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Per Session</h3>
+        <div id="usage-session-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- APPROVAL MODAL -->
+  <div id="approval-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog card">
+      <h3>Approval Required: <span id="ap-action"></span></h3>
+      <p><strong>Target:</strong> <code id="ap-target"></code></p>
+      <p id="ap-reason"></p>
+      <pre id="ap-diff" class="diff-box"></pre>
+      <div class="modal-actions">
+        <button id="btn-ap-reject" class="btn danger">Reject</button>
+        <button id="btn-ap-approve" class="btn primary">Approve</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOURCE PREVIEW MODAL -->
+  <div id="source-modal" class="modal hidden">
+    <div class="modal-backdrop" id="source-backdrop"></div>
+    <div class="modal-dialog card">
+      <div class="row-between">
+        <h3><span id="src-badge" class="badge"></span> <code id="src-path"></code></h3>
+        <button id="btn-src-close" class="btn">Close</button>
+      </div>
+      <pre id="src-content" class="preview-box"></pre>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

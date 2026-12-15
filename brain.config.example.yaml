@@ -1,0 +1,45 @@
+drive_root: ~/GoogleDrive          # local Drive mirror
+sources: [drive, obsidian, tablet]
+categories: [personale, conoscenza, lavoro, scuola]
+# service_dir: <drive_root>/_brain  (default)
+# db_path: OS local app-data dir      (default, keep outside Drive)
+
+# Keys are topic paths (relative to a category), or "<source>:<topic path>".
+# "." is the root. Rules are inherited by subfolders; deeper keys override.
+folder_rules:
+  ".":
+    index: {enabled: true, detail: mid}
+    ignore: [".obsidian/", ".git/", "node_modules/", "*.tmp"]
+    git: {edit_with_unpushed_commits: true, edit_with_dirty_tree: false}
+  "tablet:.":
+    ocr: {enabled: true}
+  "scuola/machine-learning":
+    index: {detail: high}
+
+models:
+  profiles:
+    cheap_text:   {adapter: openai_compat, base_url: "http://localhost:11434/v1", model: "llama3.2", max_tokens: 2000}
+    cheap_vision: {adapter: anthropic,     api_key_env: ANTHROPIC_API_KEY, model: "claude-3-5-haiku-latest", max_tokens: 3000}
+    strong:       {adapter: anthropic,     api_key_env: ANTHROPIC_API_KEY, model: "claude-3-7-sonnet-latest", max_tokens: 4000}
+    cli_chat:     {adapter: antigravity_cli, model: "default"}
+  roles:
+    indexer:     cheap_text     # INDEX.md generation
+    ocr:         cheap_vision   # handwritten PDF transcription
+    retriever:   cheap_text     # gathering phase of the loop
+    reasoner:    strong         # final reasoning and answer
+    summarizer:  cheap_text     # end-of-chat summary
+
+scheduler:
+  enabled: true
+  daily_time: "03:00"           # HH:MM (24h) for daily `brain update`
+
+writes:
+  allowed_dirs: []              # Extra folders where create_file may write freely (besides _brain & local repos)
+  max_file_bytes: 1000000
+  approval_timeout_s: 300.0
+
+sessions:
+  inactivity_timeout_s: 1800.0  # Idle timeout (seconds) before ending & summarizing active chats
+  summary_budget_tokens: 800    # Token budget for injecting past summaries into session context
+  topic_content_chars: 8000     # Max chars loaded across drive/obsidian/tablet at topic-chat start
+  topic_per_file_chars: 1500

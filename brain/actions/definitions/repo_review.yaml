@@ -1,0 +1,18 @@
+id: repo_review
+name: Repo Review
+description: Review a repository's architecture, code quality, potential bugs, and alignment with project notes using the stored repo summary as starting context and targeted repo reads for verification.
+enabled: false
+loop_mode: two_phase
+knowledge_bound: true
+allowed_helpers:
+  - repo_info
+  - repo_tree
+  - repo_read
+  - repo_grep
+  - read_index
+  - search
+requires_topic: false
+system_prompt: |
+  Start from `repo_info` and the stored repo summary, then inspect targeted files via `repo_tree`, `repo_read`, and `repo_grep` to produce a concrete code review.
+output_format: |
+  Organize findings by severity (bugs/risks, design, minor improvements) with `repo:path:line` references.

@@ -1,0 +1,237 @@
+files:
+  obsidian/scuola/ml/optimization.md: |
+    # Optimization Algorithms in Deep Learning
+    Gradient descent iteratively updates parameters theta along the negative gradient of the loss L(theta).
+    Key formula: theta_{t+1} = theta_t - eta * grad(L(theta_t)), where eta is the learning rate.
+    With momentum (beta=0.9), the velocity buffer v_t = beta * v_{t-1} + grad(L) damps oscillations across narrow valleys.
+    Adam maintains both exponential moving averages of gradients (m_t) and squared gradients (v_t) with bias correction.
+    Learning rate warmup over the first 1000 steps prevents early divergence in deep transformers.
+  obsidian/scuola/ml/regularization.md: |
+    # Regularization Techniques
+    L2 weight decay adds (lambda/2)||w||^2 to the loss, shrinking weights proportionally each step.
+    Dropout randomly zeroes activations with probability p=0.5 during training and scales at inference via inverted dropout.
+    Batch normalization normalizes per-mini-batch activations using running mean and variance stored for evaluation.
+  drive/scuola/ml/exam-notes.txt: |
+    CS-ML Midterm Formula Sheet
+    Cross-entropy loss for K classes: L = -sum_k y_k log(p_k).
+    Softmax temperature T scales logits z_i / T before exponentiation.
+    Vanishing gradients in deep RNNs are mitigated by LSTM forget gates and ReLU activations.
+  drive/scuola/reti/tcp-congestion.md: |
+    # TCP Congestion Control Notes
+    TCP Reno uses slow start (exponential cwnd growth per RTT up to ssthresh) followed by congestion avoidance (AIMD: +1 MSS per RTT).
+    Upon 3 duplicate ACKs, Fast Retransmit triggers and cwnd halves (Fast Recovery).
+    On a retransmission timeout (RTO), ssthresh becomes cwnd/2 and cwnd resets to 1 MSS.
+    BBR estimates bottleneck bandwidth (BtlBw) and minimum round-trip propagation time (RTprop) instead of reacting purely to packet loss.
+  obsidian/scuola/reti/dns-tls.md: |
+    # DNS and TLS 1.3 Handshake
+    DNS recursive resolvers query root, TLD (.it/.org), and authoritative nameservers over UDP port 53 (or DoH TCP/443).
+    TLS 1.3 completes key exchange in 1-RTT using ephemeral ECDHE (X25519) and AEAD ciphers like AES-256-GCM.
+    0-RTT early data avoids a round trip on resumption but is vulnerable to replay attacks.
+  drive/lavoro/backend/postgres-tuning.md: |
+    # PostgreSQL Production Tuning Guide
+    Set shared_buffers to 25% of system RAM (8GB on our 32GB node) and effective_cache_size to 75% (24GB).
+    Autovacuum prevents transaction ID wraparound and reclaims dead tuples; lower autovacuum_vacuum_scale_factor to 0.05 on hot tables.
+    Use pg_stat_statements to identify top queries by total_exec_time and ensure composite indexes match WHERE + ORDER BY clauses.
+  obsidian/lavoro/backend/fastapi-auth.md: |
+    # Service Auth Architecture Decisions
+    Local single-user deployments bind strictly to 127.0.0.1 and reject non-loopback requests at middleware level.
+    For server deployment behind Caddy/Nginx TLS, plug JWT/HMAC bearer verification into AuthHookMiddleware.
+    Rate-limiting bucket: 60 req/min per token for LLM chat endpoints.
+  drive/lavoro/backend/deploy-checklist.md: |
+    # Zero-Downtime Deployment Runbook
+    1. Run database migrations cleanly before swapping container symlinks.
+    2. Never bind SQLite WAL over NFS; keep local NVMe storage for brain.db.
+    3. Healthcheck probe polls /health every 5 seconds with 2s timeout.
+  obsidian/conoscenza/linux/systemd-timers.md: |
+    # Systemd User Timers vs Cron
+    User timers (~/.config/systemd/user/*.timer) support Persistent=true so missed overnight jobs run upon boot.
+    Check logs cleanly via journalctl --user -u brain-update.service -n 50.
+    Cron fallback requires explicit PATH and virtualenv Python path inside crontab entries.
+  drive/conoscenza/linux/btrfs-snapshots.md: |
+    # Btrfs Snapshot Strategy
+    Create hourly read-only snapshots of /home into /.snapshots using btrfs subvolume snapshot -r.
+    Reclaim space periodically with btrfs balance start -dusage=50 / and inspect quotas with btrfs filesystem df.
+  obsidian/conoscenza/arch/sqlite-fts5.md: |
+    # SQLite FTS5 Search Notes
+    FTS5 external-content or rowid-linked virtual tables support BM25 ranking with column weights: bm25(files_fts, 3.0, 2.0, 1.0).
+    Use tokenizer unicode61 remove_diacritics 2 for accent-insensitive search across Italian and English notes.
+    WAL mode allows concurrent readers while a writer commits transactions safely.
+  drive/personale/salute/training-plan.md: |
+    # Half-Marathon Base Plan
+    Zone 2 aerobic runs stay between 138 and 148 bpm heart rate for 45-60 minutes three times per week.
+    Long Sunday run builds gradually by +10% distance weekly with a deload every fourth week.
+  obsidian/personale/viaggi/kyoto-notes.md: |
+    # Kyoto Autumn Trip Logistics
+    Stay near Karasuma Oike station for fast subway access to both Arashiyama and Fushimi Inari.
+    Reserve Shinkansen oversized-baggage seats on the Tokaido line when carrying suitcases over 160cm total dimensions.
+    Buy ICOCA transit card at Kansai Airport (KIX) or add Suica directly to mobile wallet.
+  tablet/scuola/ml/lec03-backprop.transcript.md: |
+    # Handwritten Lecture 3 Transcript: Backpropagation
+    Reverse-mode automatic differentiation computes dL/dx for all parameters in one backward pass.
+    Jacobian-vector vs vector-Jacobian products: backprop uses VJPs propagating adjoint dL/dy upstream.
+    Gradient clipping max_norm=1.0 stabilizes exploding gradients during sequence training.
+  tablet/scuola/reti/lec05-bgp.transcript.md: |
+    # Handwritten Lecture 5 Transcript: BGP Routing
+    BGP-4 is an inter-domain path-vector protocol running over TCP port 179 between Autonomous Systems (AS).
+    Route selection prefers highest Local Preference, then shortest AS-PATH length, then lowest MED.
+
+cases:
+  - id: q01_gd_momentum
+    question: "What beta value and formula does my ML notes use for momentum in gradient descent?"
+    query: "momentum velocity beta gradient"
+    topic: "scuola/ml"
+    expected_sources: ["obsidian/scuola/ml/optimization.md"]
+    expect_not_found: false
+    expected_keywords: ["0.9", "velocity"]
+
+  - id: q02_warmup
+    question: "How many learning rate warmup steps are recommended for deep transformers?"
+    query: "warmup steps deep transformers"
+    topic: "scuola/ml"
+    expected_sources: ["obsidian/scuola/ml/optimization.md"]
+    expect_not_found: false
+    expected_keywords: ["1000"]
+
+  - id: q03_dropout
+    question: "What dropout probability and scaling method is documented in regularization notes?"
+    query: "dropout probability inverted"
+    topic: "scuola/ml"
+    expected_sources: ["obsidian/scuola/ml/regularization.md"]
+    expect_not_found: false
+    expected_keywords: ["0.5", "inverted dropout"]
+
+  - id: q04_softmax_temp
+    question: "How does softmax temperature T modify logits?"
+    query: "softmax temperature logits"
+    topic: "scuola/ml"
+    expected_sources: ["drive/scuola/ml/exam-notes.txt"]
+    expect_not_found: false
+    expected_keywords: ["z_i / T"]
+
+  - id: q05_backprop_vjp
+    question: "In tablet lecture 3, does backpropagation use JVPs or VJPs and what max_norm is used for clipping?"
+    query: "backprop VJPs gradient clipping max_norm"
+    topic: "scuola/ml"
+    expected_sources: ["tablet/scuola/ml/lec03-backprop.pdf"]
+    expect_not_found: false
+    expected_keywords: ["VJPs", "1.0"]
+
+  - id: q06_tcp_rto
+    question: "What happens to ssthresh and cwnd on a TCP Reno timeout (RTO)?"
+    query: "ssthresh cwnd timeout RTO"
+    topic: "scuola/reti"
+    expected_sources: ["drive/scuola/reti/tcp-congestion.md"]
+    expect_not_found: false
+    expected_keywords: ["cwnd/2", "1 MSS"]
+
+  - id: q07_bbr
+    question: "What metrics does TCP BBR estimate instead of packet loss?"
+    query: "BBR BtlBw RTprop"
+    topic: "scuola/reti"
+    expected_sources: ["drive/scuola/reti/tcp-congestion.md"]
+    expect_not_found: false
+    expected_keywords: ["BtlBw", "RTprop"]
+
+  - id: q08_tls13
+    question: "What key exchange and cipher suite are mentioned in my TLS 1.3 notes?"
+    query: "TLS 1.3 ECDHE X25519 AES-256-GCM"
+    topic: "scuola/reti"
+    expected_sources: ["obsidian/scuola/reti/dns-tls.md"]
+    expect_not_found: false
+    expected_keywords: ["X25519", "AES-256-GCM"]
+
+  - id: q09_bgp_port
+    question: "What TCP port and route preference order does BGP use according to lecture 5?"
+    query: "BGP TCP port 179 Local Preference"
+    topic: "scuola/reti"
+    expected_sources: ["tablet/scuola/reti/lec05-bgp.pdf"]
+    expect_not_found: false
+    expected_keywords: ["179", "Local Preference"]
+
+  - id: q10_pg_buffers
+    question: "What values should shared_buffers and autovacuum_vacuum_scale_factor be set to in Postgres?"
+    query: "shared_buffers autovacuum_vacuum_scale_factor"
+    topic: "lavoro/backend"
+    expected_sources: ["drive/lavoro/backend/postgres-tuning.md"]
+    expect_not_found: false
+    expected_keywords: ["25%", "0.05"]
+
+  - id: q11_auth_hook
+    question: "Where should JWT bearer verification be plugged in for server deployment?"
+    query: "JWT HMAC AuthHookMiddleware rate-limiting"
+    topic: "lavoro/backend"
+    expected_sources: ["obsidian/lavoro/backend/fastapi-auth.md"]
+    expect_not_found: false
+    expected_keywords: ["AuthHookMiddleware", "60 req/min"]
+
+  - id: q12_deploy_nfs
+    question: "Why should brain.db not be placed on NFS according to the deploy checklist?"
+    query: "SQLite WAL NFS NVMe healthcheck"
+    topic: "lavoro/backend"
+    expected_sources: ["drive/lavoro/backend/deploy-checklist.md"]
+    expect_not_found: false
+    expected_keywords: ["NVMe", "/health"]
+
+  - id: q13_systemd_timer
+    question: "Which systemd timer option catches missed overnight jobs upon boot?"
+    query: "Persistent systemd timer journalctl"
+    topic: "conoscenza/linux"
+    expected_sources: ["obsidian/conoscenza/linux/systemd-timers.md"]
+    expect_not_found: false
+    expected_keywords: ["Persistent=true"]
+
+  - id: q14_btrfs
+    question: "What command creates read-only Btrfs snapshots of /home?"
+    query: "btrfs subvolume snapshot -r balance"
+    topic: "conoscenza/linux"
+    expected_sources: ["drive/conoscenza/linux/btrfs-snapshots.md"]
+    expect_not_found: false
+    expected_keywords: ["snapshot -r"]
+
+  - id: q15_fts5_weights
+    question: "What BM25 column weights and tokenizer are configured in SQLite FTS5 notes?"
+    query: "bm25 files_fts unicode61 remove_diacritics"
+    topic: "conoscenza/arch"
+    expected_sources: ["obsidian/conoscenza/arch/sqlite-fts5.md"]
+    expect_not_found: false
+    expected_keywords: ["3.0", "unicode61"]
+
+  - id: q16_kyoto
+    question: "Which station near Kyoto do my travel notes recommend and which transit card?"
+    query: "Karasuma Oike ICOCA Shinkansen"
+    topic: "personale/viaggi"
+    expected_sources: ["obsidian/personale/viaggi/kyoto-notes.md"]
+    expect_not_found: false
+    expected_keywords: ["Karasuma Oike", "ICOCA"]
+
+  - id: q17_notfound_hotel
+    question: "What is the Wi-Fi password of my Berlin hotel?"
+    query: "Berlin hotel wifi password"
+    topic: null
+    expected_sources: []
+    expect_not_found: true
+    expected_keywords: ["not found"]
+
+  - id: q18_notfound_qcd
+    question: "What lattice spacing did my quantum chromodynamics notes report?"
+    query: "quantum chromodynamics lattice spacing"
+    topic: null
+    expected_sources: []
+    expect_not_found: true
+    expected_keywords: ["not found"]
+
+  - id: q19_notfound_k8s
+    question: "What Helm chart version is used for our Kubernetes ingress?"
+    query: "Helm chart Kubernetes ingress version"
+    topic: "lavoro/backend"
+    expected_sources: []
+    expect_not_found: true
+    expected_keywords: ["not found"]
+
+  - id: q20_notfound_piano
+    question: "Which Chopin Nocturne bars did my piano notes say to practice slowly?"
+    query: "Chopin Nocturne piano bars practice"
+    topic: "personale"
+    expected_sources: []
+    expect_not_found: true
+    expected_keywords: ["not found"]

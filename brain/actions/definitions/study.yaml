@@ -1,0 +1,12 @@
+id: study
+name: Study
+description: Generate active-recall study material—including flashcards, exam-style questions, worked check prompts, and concise concept schemes—derived strictly from the user's notes on a topic.
+enabled: false
+loop_mode: two_phase
+knowledge_bound: true
+allowed_helpers: read
+requires_topic: true
+system_prompt: |
+  Create study aids (flashcards, exam-style questions with answer keys, and structured concept outlines) strictly from the notes in topic {topic}.
+output_format: |
+  Group output into Flashcards, Exam Questions, and Concept Scheme, citing source notes at the end.

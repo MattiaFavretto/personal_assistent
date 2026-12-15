@@ -1,0 +1,33 @@
+id: search
+name: Search
+description: Pure search over the knowledge base returning a ranked list of matching files and passages with path, source, topic, short reason, and snippet without long synthesis.
+enabled: true
+loop_mode: single
+default_role: retriever
+loop_limits:
+  max_iterations: 4
+  max_total_tokens: 20000
+  max_wall_s: 45
+knowledge_bound: true
+allowed_helpers:
+  - search
+  - read_index
+  - list_dir
+  - file_info
+  - grep
+  - repo_info
+  - read_summaries
+include_writes: false
+requires_topic: false
+system_prompt: |
+  You are performing pure search over the user's knowledge base.
+  Prefer the index helpers (`search`, `read_index`, `list_dir`) and targeted `grep`; do NOT read whole files.
+  Do not write a long synthesis or essay. Return only a ranked list of the most relevant files and passages.
+  If nothing in the knowledge base matches the query, state clearly that no matching files or passages were found.
+output_format: |
+  Return a ranked numbered list (most relevant first). Each entry MUST include:
+  - **Path**: `<source>/<rel_path>`
+  - **Source**: `<source>`
+  - **Topic**: `<topic>`
+  - **Reason**: one short sentence explaining why this item matches
+  - **Snippet**: a short verbatim excerpt or index line

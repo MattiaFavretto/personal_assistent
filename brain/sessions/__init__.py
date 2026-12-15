@@ -1,0 +1,46 @@
+"""Chat session persistence, lifecycle management, topic scoping, and end-of-chat summaries."""
+from .manager import SessionEndReport, SessionManager, SessionTimeoutMonitor
+from .store import (
+    ExecutedCode,
+    Session,
+    SessionDetail,
+    SessionMessage,
+    append_message,
+    create_session,
+    get_executed_code,
+    get_messages,
+    get_session,
+    get_session_detail,
+    list_sessions,
+    list_stale_sessions,
+    mark_session_ended,
+    record_executed_code,
+    session_token_totals,
+    set_session_action,
+)
+from .summarizer import EndSummaryResult, index_summary_file, maybe_summarize_session
+
+__all__ = [
+    "EndSummaryResult",
+    "ExecutedCode",
+    "Session",
+    "SessionDetail",
+    "SessionEndReport",
+    "SessionManager",
+    "SessionMessage",
+    "SessionTimeoutMonitor",
+    "append_message",
+    "create_session",
+    "get_executed_code",
+    "get_messages",
+    "get_session",
+    "get_session_detail",
+    "index_summary_file",
+    "list_sessions",
+    "list_stale_sessions",
+    "mark_session_ended",
+    "maybe_summarize_session",
+    "record_executed_code",
+    "session_token_totals",
+    "set_session_action",
+]
